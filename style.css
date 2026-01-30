@@ -1,0 +1,31 @@
+*{
+    background-color: #f8f8f8;
+    font-family:"Helvetica Neue", Helvetica,Arial, sans-serif;
+}
+    text{
+        font-family:Helvetica, Arial, sans-serif;
+        font-size:16px;
+        pointer-events:none;
+    }
+    #chart{
+        position:absolute;
+        width:500px;
+        height:500px;
+        top:55%;
+        left:50%;
+        transform:translate(-50%,-50%);
+    }
+    #videos{
+    position:absolute;
+    bottom:calc(50%, 300px);
+    left:50%;
+    transform:translateX(-50%);
+    text-align:center;
+    }
+    #videos h1{
+        font-size:36px;
+        font-weight:bold;
+        color:#111;
+    }
+
+

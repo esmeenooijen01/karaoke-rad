@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Karaoke radje</title>
+    <link rel="stylesheet" href="style.css">    
+</head>
+<body>
+    <div id="chart"></div>
+    <div id="videos"><h1></h1></div>
+    
+    <script src="https://d3js.org/d3.v3.min.js" charset="utf-8"></script>
+    <script type="text/javascript" charset="utf-8">
+        var padding = {top:20, right:40, bottom:0, left:0},
+            w = 500 - padding.left - padding.right,
+            h = 500 - padding.top  - padding.bottom,
+            r = Math.min(w, h)/2,
+            rotation = 0,
+            oldrotation = 0,
+            picked = 100000,
+            oldpick = [],
+            color = d3.scale.category20();
+
+        // HIER CATEGORIEEN INVULLEN!!!    
+        var data = [
+                    {
+                        "label":"Oldies",
+                        "value":1,
+                        "videos":[
+                            "https://www.youtube.com/watch?v=MOEOT4EvfLo", // Have you ever seen the rain - Creedence clearwater revival
+                            "https://www.youtube.com/watch?v=SfIj1GMU45Q&t=3s", // Vienna - Billy Joel
+                            "https://www.youtube.com/watch?v=GH5Brf0JPtA" // Don't look back in anger - Oasis
+                        ]
+                    },
+                    {
+                        "label":"1970",
+                        "value":1,
+                        "videos":[
+                            "https://www.youtube.com/watch?v=WHayJZ3eMcE&list=PL8D4Iby0Bmm9YIOqqHPRWWIL3Eb7GR2pq&index=2", // Dancing queen - ABBA
+                            "https://www.youtube.com/watch?v=jF4xOhCdrlo&list=PL8D4Iby0Bmm9YIOqqHPRWWIL3Eb7GR2pq&index=3", // Hopelessly Devoted to you - Olivia newton john
+                            "https://www.youtube.com/watch?v=7aNW9hRKYA8&list=PL8D4Iby0Bmm9YIOqqHPRWWIL3Eb7GR2pq&index=4" // Take me home, country roads - John Denver
+                        ]
+                    }, 
+                    {
+                        "label":"Glenn",
+                        "value":1,
+                        "videos":[
+                            "https://www.youtube.com/watch?v=YNpmiL5STOk", // Paracetamollen - Flemming
+                            "https://www.youtube.com/watch?v=-e0A8ChWXJ4", // Ijskoud- Nielson
+                            "https://www.youtube.com/watch?v=hPb_a7w31YI" // Als het avond is - Suzan en Freek
+                        ]},
+                    {
+                        "label":"Esmee",
+                        "value":1,
+                        "videos":[
+                            "https://www.youtube.com/watch?v=fCnBzQSQpEA&list=RDfCnBzQSQpEA&start_radio=1", // Belle helene - doe maar
+                            "https://www.youtube.com/watch?v=2lPtXYwT-A4", // Still into you - paramore
+                            "https://www.youtube.com/watch?v=XWq1hK6XtjU", // Riptide - vance joy
+                            "https://www.youtube.com/watch?v=Q15tmGu0SBU", // little lion man - mumford and sons
+                            "https://www.youtube.com/watch?v=bbdsIR4UHDg", // Payphone - maroon 5
+                            "https://www.youtube.com/watch?v=KoyV_eMWEUg" // Stiekem gedanst - Toontje lager
+                        ]
+                    },
+                                        {
+                        "label":"00's",
+                        "value":1,
+                        "videos":[
+                            "https://www.youtube.com/watch?v=1HO4TlUBjG4", // Dancing in the moonlight - Toploader
+                            "https://www.youtube.com/watch?v=ouyWpUyaY5k", // Unwritten - Natasha Bedingfield
+                            "https://www.youtube.com/watch?v=kfa-26JfdDA", // Part in the USA - Miley Cyrus
+                            "https://www.youtube.com/watch?v=prgoLEZTit0", // Toxic - Britney Spears
+                            "https://www.youtube.com/watch?v=ib_PhEzRqTw" // Grace Kelly - MIKA
+                        ]
+                    },
+                                        {
+                        "label":"10's",
+                        "value":1,
+                        "videos":[
+                            "https://www.youtube.com/watch?v=o71_MatpYV0", // Shape of you - Ed sheeran
+                            "https://www.youtube.com/watch?v=CZ5WFGTjQ8A", // Can't hold us  - Maclemore & Ryan Lewis
+                            "https://www.youtube.com/watch?v=2z5WPXAkQYQ", // Mirrors - Justin Timberlake
+                        ]
+                    },
+                                        {
+                        "label":"Nederlandse hitjes",
+                        "value":1,
+                        "videos":[
+                            "https://www.youtube.com/watch?v=oAnVvvSz_ek", // De zon op - Diggy Dex
+                            "https://www.youtube.com/watch?v=HP7dCBSP9KA", // Slapeloze nachten - The Opposites
+                            "https://www.youtube.com/watch?v=sOLKK5Io57I", // Sterrenstof -  De jeugd van tegenwoordig
+                            "https://www.youtube.com/watch?v=fkB_OxRwqYA", // Hoe - Nielson & Miss Montreal
+                            "https://www.youtube.com/watch?v=rpXLorBwNdg", // Goud - Suzan en Freek
+                            "https://www.youtube.com/watch?v=kldOfwy779Y" // Oceaan - Racoon
+                        ]
+                    },
+                                        {
+                        "label":"Films & series",
+                        "value":1,
+                        "videos":[
+                            "https://www.youtube.com/watch?v=23Cy-qgr0Vc", // Mannenharten - Blof en Nielson
+                            "https://www.youtube.com/watch?v=ucI4yuH3iCo", // Vlinders - Brainpower (afblijven)
+                            "https://www.youtube.com/watch?v=ABOYo7ioQJo", // All star - Smash mouth (shrek)
+                            "https://www.youtube.com/watch?v=1RGarvDe6e8", // Accidentally in love - Counting crows (shrek 2)
+                            "https://www.youtube.com/watch?v=0p6Nzy-YucI", // Worldwide -Big Time Rush (big time rush)
+                            "https://www.youtube.com/watch?v=z_MZKLRGVzs" // Life is a highway - Rascal Flatts (Cars)
+                        ]
+                    },
+                                        {
+                        "label":"Breakup hitjes",
+                        "value":1,
+                        "videos":[
+                            "https://www.youtube.com/watch?v=B8S0l--gHgA", // Since U been gone - Kelly Clarkson
+                            "https://www.youtube.com/watch?v=MwAY-Cx4VAI", // Don't - Ed Sheeran
+                            "https://www.youtube.com/watch?v=Hjx9TJQlBsM", // When I was your man - Bruno Mars
+                            "https://www.youtube.com/watch?v=wvpoGzmd5v4", // Traitor - Olivia Rodrigo
+                            "https://www.youtube.com/watch?v=aErI67y4WDA" // Another love - Tom Odell
+                        ]
+                    },
+                                        {
+                        "label":"Schoolkamp",
+                        "value":1,
+                        "videos":[
+                            "https://www.youtube.com/watch?v=7Yke0P2Ttpg", // Het pad der 7 zonden - Het huis Anubis
+                            "https://www.youtube.com/watch?v=cc0-v3OigNk", // Hart verloren - K3
+                            "https://www.youtube.com/watch?v=XbnthP_53bA", // Fout ventje - Lisa, Amy & Shelley
+                            "https://www.youtube.com/watch?v=hzO46tUhsDs", // Een zomeravond met jou - Tim Douwsma en Monique Smit
+                            "https://www.youtube.com/watch?v=UdTzFfT-frE", // Pokemon theme song
+                            "https://www.youtube.com/watch?v=ctnFIsI9K-c" // Louise - Gers Pardoel
+                        ]
+                    },
+                                                            {
+                        "label":"Liefdesliedjes",
+                        "value":1,
+                        "videos":[
+                            "https://www.youtube.com/watch?v=qd_UuiEIOFw", // Smoorverliefd - Snelle
+                            "https://www.youtube.com/watch?v=DIC1AzEgnnw", // Just the way you are - Bruno Mars
+                            "https://www.youtube.com/watch?v=QZeibR7PW0o", // Beauty & the brains - Nielson
+                            "https://www.youtube.com/watch?v=aQy9vSc-K-U", // Love story - Taylor swift                                   
+                        ]
+                    },
+         ];
+
+        // VANAF HIER AFBLIJVEN!!!!!!!!     
+        var usedSongs ={};
+        var finishedCategories =[];
+        var svg = d3.select('#chart')
+            .append("svg")
+            .data([data])
+            .attr("width",  w + padding.left + padding.right)
+            .attr("height", h + padding.top + padding.bottom);
+
+        var container = svg.append("g")
+            .attr("class", "chartholder")
+            .attr("transform", "translate(" + (w/2 + padding.left) + "," + (h/2 + padding.top) + ")");
+
+        var vis = container
+            .append("g");
+            
+        var pie = d3.layout.pie().sort(null).value(function(d){return 1;});
+
+        // arc generator function
+        var arc = d3.svg.arc().outerRadius(r);
+
+        // select paths, use arc generator to draw
+        var arcs = vis.selectAll("g.slice")
+            .data(pie)
+            .enter()
+            .append("g")
+            .attr("class", "slice");
+            
+
+        arcs.append("path")
+            .attr("fill", function(d, i){ return color(i); })
+            .attr("d", function (d) { return arc(d); });
+
+        // tekst toevoegen
+        arcs.append("text").attr("transform", function(d){
+                d.innerRadius = 0;
+                d.outerRadius = r;
+                d.angle = (d.startAngle + d.endAngle)/2;
+                return "rotate(" + (d.angle * 180 / Math.PI - 90) + ")translate(" + (d.outerRadius -10) +")";
+            })
+            .attr("text-anchor", "end")
+            .text( function(d, i) {
+                return data[i].label;
+            });
+
+        container.on("click", spin);
+
+
+        function spin(d){
+            
+            container.on("click", null);
+
+            console.log("OldPick: " + oldpick.length, "Data length: " + data.length);
+            if(oldpick.length == data.length){
+                console.log("done");
+                container.on("click", null);
+                return;
+            }
+
+            var  ps       = 360/data.length,
+                 pieslice = Math.round(1440/data.length),
+                 rng      = Math.floor((Math.random() * 1440) + 360);
+                
+            rotation = (Math.round(rng / ps) * ps);
+            
+            picked = Math.round(data.length - (rotation % 360)/ps);
+            picked = picked >= data.length ? (picked % data.length) : picked;
+
+            rotation += 90 - Math.round(ps/2);
+            vis.transition()
+        .duration(3000)
+        .attrTween("transform", rotTween)
+        .each("end", function() {
+
+        //  Toon de gekozen categorie boven het rad
+        d3.select("#videos h1")
+            .text("Categorie: " + data[picked].label);
+
+        var category = data[picked].label;
+        var videos = data[picked].videos;
+
+        if (!usedSongs[category]) usedSongs[category] = [];
+
+        // Filter de video's die nog niet gebruikt zijn
+        var availableVideos = videos.filter(v => !usedSongs[category].includes(v));
+
+        if (availableVideos.length === 0) {
+        // Markeer categorie als klaar
+        finishedCategories.push(category);
+
+        // Kleur de slice zwart
+        d3.selectAll(".slice text")
+            .filter(function(d, i) { return data[i].label === category; })
+            .style("fill", "#111"); // tekst zwart maken
+
+        d3.selectAll(".slice path")
+            .filter(function(d, i) { return data[i].label === category; })
+            .attr("fill", "#111"); // slice zwart maken
+
+        //geen video meer afspelen voor deze categorie
+        oldrotation = rotation;
+        container.on("click", spin);
+        return;
+    }
+
+
+        // Kies een willekeurige video die nog niet geweest is
+        var randomVideo = availableVideos[Math.floor(Math.random() * availableVideos.length)];
+
+        // Voeg deze toe aan de gebruikte lijst
+        usedSongs[category].push(randomVideo);
+
+        // Wacht 3 seconden voor het openen van de video
+        setTimeout(function() {
+            window.open(randomVideo, '_blank');
+        }, 3000);
+
+        oldrotation = rotation;
+        container.on("click", spin);
+    })};
+
+        //pijl svg
+        svg.append("g")
+            .attr("transform", "translate(" + (w + padding.left + padding.right) + "," + ((h/2)+padding.top) + ")")
+            .append("path")
+            .attr("d", "M-" + (r*.15) + ",0L0," + (r*.05) + "L0,-" + (r*.05) + "Z")
+            .style({"fill":"black"});
+
+        //rad svg
+        container.append("circle")
+            .attr("cx", 0)
+            .attr("cy", 0)
+            .attr("r", 60)
+            .style({"fill":"white","cursor":"pointer"});
+
+        //tekst draaien
+        container.append("text")
+            .attr("x", 0)
+            .attr("y", 15)
+            .attr("text-anchor", "middle")
+            .text("SPIN")
+            .style({"font-weight":"bold", "font-size":"30px"});
+        
+        
+        function rotTween(to) {
+          var i = d3.interpolate(oldrotation % 360, rotation);
+          return function(t) {
+            return "rotate(" + i(t) + ")";
+          };
+        }
+        
+        
+        function getRandomNumbers(){
+            var array = new Uint16Array(1000);
+            var scale = d3.scale.linear().range([360, 1440]).domain([0, 100000]);
+
+            if(window.hasOwnProperty("crypto") && typeof window.crypto.getRandomValues === "function"){
+                window.crypto.getRandomValues(array);
+                console.log("works");
+            } else {
+                for(var i=0; i < 1000; i++){
+                    array[i] = Math.floor(Math.random() * 100000) + 1;
+                }
+            }
+
+            return array;
+        }
+
+    </script>
+</body>
+</html>
