@@ -1,31 +1,149 @@
-*{
-    background-color: #f8f8f8;
-    font-family:"Helvetica Neue", Helvetica,Arial, sans-serif;
+:root {
+    --bg: linear-gradient(135deg, #2B1E3F, #0F4C75);
+    --color-primary: #d9bbf9;
+    --color-secondary:#7bdff2;
+    --color-accents: #c9f299;
+    --color-pick: #c9f299;
+    --font-title:"Poppins", sans-serif;
+    --font-title-weight: 600;
+    --font-title-size: 55px ;
+    --font-text:"Poppins", sans-serif ;
+    --font-text-size:17px ;
+    --font-text-weight:500 ;
 }
-    text{
-        font-family:Helvetica, Arial, sans-serif;
-        font-size:16px;
-        pointer-events:none;
-    }
-    #chart{
-        position:absolute;
-        width:500px;
-        height:500px;
-        top:55%;
-        left:50%;
-        transform:translate(-50%,-50%);
-    }
-    #videos{
-    position:absolute;
-    bottom:calc(50%, 300px);
-    left:50%;
-    transform:translateX(-50%);
-    text-align:center;
-    }
-    #videos h1{
-        font-size:36px;
-        font-weight:bold;
-        color:#111;
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    height: 100%;
+}
+
+body {
+    margin: 0;
+    font-family: var(--font-title);
+    font-size: var(--font-title-size);
+    font-weight: var(--font-text-weight);
+    background: var(--bg);
+    color: var(--color-secondary);
+    overflow: hidden;
+}
+
+.layout {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 40px;
+    padding: 48px 64px;
+    position: relative;
+}
+
+#videos {
+    position: relative;
+    text-align: left;
+    width: min(640px, 50vw);
+    z-index: 2;
+}
+
+#videos h1 {
+    margin: 0 0 10px 0;
+    font-size: clamp(38px, 6vw, 72px);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--color-secondary);
+}
+
+#videos h2 {
+    margin: 0 0 12px 0;
+    font-size: clamp(20px, 3.4vw, 34px);
+    font-weight: 600;
+    color: var(--color-accents);
+}
+
+.title-rule {
+    width: min(520px, 80%);
+    height: 3px;
+    background: #f1e1c6;
+    margin: 8px 0 22px 0;
+    border-radius: 999px;
+}
+
+#spin-btn {
+    margin: 4px 0 0 0;
+    padding: 10px 28px;
+    border-radius: 999px;
+    border: 0;
+    background: var(--color-primary);
+    color: #f4e9dc;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+#spin-btn:hover {
+    background: var(--color-secondary);
+}
+
+/* Vinyl wheel */
+#chart {
+    position: relative;
+    width: min(92vh, 900px);
+    height: min(92vh, 900px);
+    margin-left: calc(-0.35 * min(92vh, 900px));
+    filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.25));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+}
+
+svg {
+    background: transparent;
+    display: block;
+}
+
+text {
+    font-family: var(--font-text);
+    font-size: var(--font-text-size);
+    font-weight: var(--font-text-weight);
+    fill: #132847;
+    pointer-events: none;
+}
+
+.spin-center-text {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.slice path {
+    stroke: var(--bg);
+    stroke-width: 2px;
+}
+
+@media (max-width: 900px) {
+    .layout {
+        flex-direction: column;
+        align-items: center;
+        padding: 32px 24px 48px 24px;
     }
 
+    #chart {
+        margin-left: 0;
+        width: min(78vh, 90vw);
+        height: min(78vh, 90vw);
+    }
 
+    #videos {
+        width: min(560px, 92vw);
+        text-align: center;
+    }
+
+    .title-rule {
+        margin-left: auto;
+        margin-right: auto;
+    }
+}
